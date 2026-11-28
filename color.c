@@ -621,12 +621,12 @@ void hsv_fill_gradient_hsv(hsv_t *target, size_t startpos, hsv_t startcolor, siz
     if (startcolor.value == 0 || startcolor.saturation == 0)
         startcolor.hue = endcolor.hue;
 
-    saccum87 huedistance87;
-    saccum87 satdistance87;
-    saccum87 valdistance87;
+    int32_t huedistance87;
+    int32_t satdistance87;
+    int32_t valdistance87;
 
-    satdistance87 = (endcolor.sat - startcolor.sat) << 7;
-    valdistance87 = (endcolor.val - startcolor.val) << 7;
+    satdistance87 = ((int)endcolor.sat - (int)startcolor.sat) * 128;
+    valdistance87 = ((int)endcolor.val - (int)startcolor.val) * 128;
 
     uint8_t huedelta8 = endcolor.hue - startcolor.hue;
 
@@ -654,16 +654,13 @@ void hsv_fill_gradient_hsv(hsv_t *target, size_t startpos, hsv_t startcolor, siz
         huedistance87 = -huedistance87;
     }
 
-    size_t pixeldistance = endpos - startpos;
-    int16_t divisor = pixeldistance ? pixeldistance : 1;
+    int64_t pixeldistance = (int64_t)endpos - (int64_t)startpos;
+    if (pixeldistance <= 0)
+        pixeldistance = 1;
 
-    saccum87 huedelta87 = huedistance87 / divisor;
-    saccum87 satdelta87 = satdistance87 / divisor;
-    saccum87 valdelta87 = valdistance87 / divisor;
-
-    huedelta87 *= 2;
-    satdelta87 *= 2;
-    valdelta87 *= 2;
+    int32_t huedelta87 = (int32_t)((int64_t)huedistance87 * 2 / pixeldistance);
+    int32_t satdelta87 = (int32_t)((int64_t)satdistance87 * 2 / pixeldistance);
+    int32_t valdelta87 = (int32_t)((int64_t)valdistance87 * 2 / pixeldistance);
 
     accum88 hue88 = startcolor.hue << 8;
     accum88 sat88 = startcolor.sat << 8;
@@ -673,9 +670,9 @@ void hsv_fill_gradient_hsv(hsv_t *target, size_t startpos, hsv_t startcolor, siz
         target[i].hue = hue88 >> 8;
         target[i].sat = sat88 >> 8;
         target[i].val = val88 >> 8;
-        hue88 += huedelta87;
-        sat88 += satdelta87;
-        val88 += valdelta87;
+        hue88 += (uint16_t)huedelta87;
+        sat88 += (uint16_t)satdelta87;
+        val88 += (uint16_t)valdelta87;
     }
 }
 
@@ -707,12 +704,12 @@ void rgb_fill_gradient_hsv(rgb_t *target, size_t startpos, hsv_t startcolor, siz
     if (startcolor.value == 0 || startcolor.saturation == 0)
         startcolor.hue = endcolor.hue;
 
-    saccum87 huedistance87;
-    saccum87 satdistance87;
-    saccum87 valdistance87;
+    int32_t huedistance87;
+    int32_t satdistance87;
+    int32_t valdistance87;
 
-    satdistance87 = (endcolor.sat - startcolor.sat) << 7;
-    valdistance87 = (endcolor.val - startcolor.val) << 7;
+    satdistance87 = ((int)endcolor.sat - (int)startcolor.sat) * 128;
+    valdistance87 = ((int)endcolor.val - (int)startcolor.val) * 128;
 
     uint8_t huedelta8 = endcolor.hue - startcolor.hue;
 
@@ -740,16 +737,13 @@ void rgb_fill_gradient_hsv(rgb_t *target, size_t startpos, hsv_t startcolor, siz
         huedistance87 = -huedistance87;
     }
 
-    size_t pixeldistance = endpos - startpos;
-    int16_t divisor = pixeldistance ? pixeldistance : 1;
+    int64_t pixeldistance = (int64_t)endpos - (int64_t)startpos;
+    if (pixeldistance <= 0)
+        pixeldistance = 1;
 
-    saccum87 huedelta87 = huedistance87 / divisor;
-    saccum87 satdelta87 = satdistance87 / divisor;
-    saccum87 valdelta87 = valdistance87 / divisor;
-
-    huedelta87 *= 2;
-    satdelta87 *= 2;
-    valdelta87 *= 2;
+    int32_t huedelta87 = (int32_t)((int64_t)huedistance87 * 2 / pixeldistance);
+    int32_t satdelta87 = (int32_t)((int64_t)satdistance87 * 2 / pixeldistance);
+    int32_t valdelta87 = (int32_t)((int64_t)valdistance87 * 2 / pixeldistance);
 
     accum88 hue88 = startcolor.hue << 8;
     accum88 sat88 = startcolor.sat << 8;
@@ -757,9 +751,9 @@ void rgb_fill_gradient_hsv(rgb_t *target, size_t startpos, hsv_t startcolor, siz
     for (size_t i = startpos; i <= endpos; ++i)
     {
         target[i] = hsv2rgb_rainbow(hsv_from_values(hue88 >> 8, sat88 >> 8, val88 >> 8));
-        hue88 += huedelta87;
-        sat88 += satdelta87;
-        val88 += valdelta87;
+        hue88 += (uint16_t)huedelta87;
+        sat88 += (uint16_t)satdelta87;
+        val88 += (uint16_t)valdelta87;
     }
 }
 
@@ -776,36 +770,33 @@ void rgb_fill_gradient_rgb(rgb_t *leds, size_t startpos, rgb_t startcolor, size_
         startcolor = tc;
     }
 
-    saccum87 rdistance87;
-    saccum87 gdistance87;
-    saccum87 bdistance87;
+    int32_t rdistance87;
+    int32_t gdistance87;
+    int32_t bdistance87;
 
-    rdistance87 = (endcolor.r - startcolor.r) << 7;
-    gdistance87 = (endcolor.g - startcolor.g) << 7;
-    bdistance87 = (endcolor.b - startcolor.b) << 7;
+    rdistance87 = ((int)endcolor.r - (int)startcolor.r) * 128;
+    gdistance87 = ((int)endcolor.g - (int)startcolor.g) * 128;
+    bdistance87 = ((int)endcolor.b - (int)startcolor.b) * 128;
 
-    size_t pixeldistance = endpos - startpos;
-    int16_t divisor = pixeldistance ? pixeldistance : 1;
+    int64_t pixeldistance = (int64_t)endpos - (int64_t)startpos;
+    if (pixeldistance <= 0)
+        pixeldistance = 1;
 
-    saccum87 rdelta87 = rdistance87 / divisor;
-    saccum87 gdelta87 = gdistance87 / divisor;
-    saccum87 bdelta87 = bdistance87 / divisor;
-
-    rdelta87 *= 2;
-    gdelta87 *= 2;
-    bdelta87 *= 2;
+    int32_t rdelta87 = (int32_t)((int64_t)rdistance87 * 2 / pixeldistance);
+    int32_t gdelta87 = (int32_t)((int64_t)gdistance87 * 2 / pixeldistance);
+    int32_t bdelta87 = (int32_t)((int64_t)bdistance87 * 2 / pixeldistance);
 
     accum88 r88 = startcolor.r << 8;
     accum88 g88 = startcolor.g << 8;
     accum88 b88 = startcolor.b << 8;
-    for (uint16_t i = startpos; i <= endpos; ++i)
+    for (size_t i = startpos; i <= endpos; ++i)
     {
         leds[i].r = r88 >> 8;
         leds[i].g = g88 >> 8;
         leds[i].b = b88 >> 8;
-        r88 += rdelta87;
-        g88 += gdelta87;
-        b88 += bdelta87;
+        r88 += (uint16_t)rdelta87;
+        g88 += (uint16_t)gdelta87;
+        b88 += (uint16_t)bdelta87;
     }
 }
 
@@ -813,10 +804,20 @@ void rgb_fill_gradient_rgb(rgb_t *leds, size_t startpos, rgb_t startcolor, size_
 
 hsv_t color_from_palette_hsv(const hsv_t *palette, uint8_t pal_size, uint8_t index, uint8_t brightness, bool blend)
 {
-    uint8_t div = 256 / pal_size;
+    if (!pal_size)
+        return hsv_from_values(0, 0, 0);
 
-    uint8_t hi = index / div;
+    uint16_t div = 256 / pal_size;
+    uint16_t hi = index / div;
     uint8_t lo = index % div;
+
+    // 256 is not divisible by every palette size: the very last index lands
+    // one entry past the end, so it belongs to the last interval
+    if (hi >= pal_size)
+    {
+        hi = pal_size - 1;
+        lo = div - 1;
+    }
 
     const hsv_t *entry = palette + hi;
 
@@ -886,10 +887,18 @@ hsv_t color_from_palette_hsv(const hsv_t *palette, uint8_t pal_size, uint8_t ind
 
 rgb_t color_from_palette_rgb(const rgb_t *palette, uint8_t pal_size, uint8_t index, uint8_t brightness, bool blend)
 {
-    uint8_t div = 256 / pal_size;
+    if (!pal_size)
+        return rgb_from_code(0);
 
-    uint8_t hi = index / div;
+    uint16_t div = 256 / pal_size;
+    uint16_t hi = index / div;
     uint8_t lo = index % div;
+
+    if (hi >= pal_size)
+    {
+        hi = pal_size - 1;
+        lo = div - 1;
+    }
 
     const rgb_t *entry = palette + hi;
 
